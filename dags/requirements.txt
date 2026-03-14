@@ -1,0 +1,34 @@
+
+apache-airflow[postgres]==2.9.0
+python-dotenv==1.1.1
+
+# Base Airflow provider PostgreSQL (obligatorio)
+apache-airflow-providers-postgres==5.10.0
+
+# ORM opcional (si usarás SQLAlchemy en tus scripts)
+SQLAlchemy==1.4.52
+
+# Manejo de archivos y datos
+pandas==2.2.2
+
+# Exportar CSV / Excel
+openpyxl==3.1.5
+xlsxwriter==3.2.0
+
+# Requests HTTP (APIs, health checks, integraciones)
+requests==2.32.3
+
+# Variables de entorno
+# (definida arriba: python-dotenv==1.1.1)
+
+# Logging estructurado
+loguru==0.7.2
+
+# JSON avanzado
+orjson==3.10.7
+
+# Fechas avanzadas
+pendulum==3.0.0
+
+# Conexiones REST enterprise
+httpx==0.27.0

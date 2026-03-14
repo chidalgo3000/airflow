@@ -1,0 +1,14 @@
+FROM apache/airflow:2.9.0
+
+# Copia el wheel dentro del contexto de build. Asegúrate de que `dist/` exista
+# y contenga `my_lib-0.1.0-py3-none-any.whl` antes de hacer `docker build`.
+COPY --chown=airflow: dist/my_lib-0.1.0-py3-none-any.whl /tmp/my_lib-0.1.0-py3-none-any.whl
+
+# Instalar como usuario `airflow`
+USER airflow
+RUN pip install --no-cache-dir /tmp/my_lib-0.1.0-py3-none-any.whl \
+    && rm /tmp/my_lib-0.1.0-py3-none-any.whl
+
+# Mantén el entrypoint y configuración oficial
+ENTRYPOINT ["/entrypoint"]
+CMD ["webserver"]

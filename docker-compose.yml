@@ -1,0 +1,88 @@
+services:
+  airflow-init:
+    image: my-airflow:custom
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://chidalgor:1207@172.29.93.124:5432/airflow_meta
+      AIRFLOW__CORE__LOAD_EXAMPLES: "true"
+      _PIP_ADDITIONAL_REQUIREMENTS: "requests psycopg2-binary apache-airflow-providers-postgres"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ./backups:/opt/airflow/backups
+    command: >
+      bash -c "
+      airflow db migrate &&
+      airflow users create
+      --username admin
+      --password admin
+      --firstname Cristian
+      --lastname Hidalgo
+      --role Admin
+      --email admin@mail.com
+      || true
+      "
+    networks:
+      - drp_net
+
+
+  airflow-webserver:
+    image: my-airflow:custom
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   
+    env_file:    
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://chidalgor:1207@172.29.93.124:5432/airflow_meta
+      AIRFLOW__CORE__LOAD_EXAMPLES: "true"
+      _PIP_ADDITIONAL_REQUIREMENTS: "requests psycopg2-binary apache-airflow-providers-postgres"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ./backups:/opt/airflow/backups
+    ports:
+      - "8080:8080"
+    command: webserver
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    networks:
+      - drp_net
+
+
+  airflow-scheduler:
+    image: my-airflow:custom
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://chidalgor:1207@172.29.93.124:5432/airflow_meta
+      AIRFLOW__CORE__LOAD_EXAMPLES: "true"
+      _PIP_ADDITIONAL_REQUIREMENTS: "requests psycopg2-binary apache-airflow-providers-postgres"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ./backups:/opt/airflow/backups
+    command: scheduler
+    depends_on:
+      airflow-webserver:
+        condition: service_started
+    networks:
+      - drp_net
+
+volumes:
+  postgres-db-volume:
+
+networks:
+  drp_net:
+    name: drp_net
